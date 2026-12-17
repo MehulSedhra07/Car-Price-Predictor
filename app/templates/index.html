@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoValue — Car Price Appraisal</title>
+  <meta name="description" content="Machine-learning car price appraisal powered by a scikit-learn model." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="grain"></div>
+    <div class="glow glow--one"></div>
+    <div class="glow glow--two"></div>
+    <div class="rules"></div>
+  </div>
+
+  <header class="masthead reveal">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 14l2-5a3 3 0 0 1 2.8-2h8.4A3 3 0 0 1 19 9l2 5" stroke-linecap="round"/>
+          <path d="M3 14h18v4H3z" stroke-linejoin="round"/>
+          <circle cx="7" cy="18" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="17" cy="18" r="1.6" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>AutoValue</h1>
+        <p class="tagline">Machine-learning car price appraisal</p>
+      </div>
+    </div>
+    <div class="masthead-chips">
+      <span class="chip"><b>{{ metrics.n_samples }}</b> vehicles</span>
+      <span class="chip">R² <b>{{ '%.3f'|format(metrics.cv_results[model_name].r2_mean) }}</b></span>
+      <span class="chip chip--model">{{ model_name }}</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="form-panel reveal" style="--delay: .08s">
+      <div class="panel-head">
+        <p class="eyebrow">Step 01 — Vehicle specification</p>
+        <h2>Describe the car</h2>
+        <p class="lede">Tune the specs below. Every field feeds a trained gradient-boosted model.</p>
+      </div>
+
+      <form id="appraisal-form" autocomplete="off">
+        <div id="form-groups" class="form-groups"></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="appraise-btn">
+            <span class="btn-label">Appraise this car</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="btn btn--ghost" id="sample-btn">Load a sample car</button>
+          <button type="reset" class="btn btn--link" id="reset-btn">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="valuation reveal" style="--delay: .16s">
+      <div class="valuation-card">
+        <p class="eyebrow">Step 02 — Estimated market value</p>
+
+        <div class="price-block">
+          <span class="currency">$</span>
+          <span class="price" id="price-value">—</span>
+        </div>
+        <p class="range" id="range-text">Adjust the specification and run an appraisal.</p>
+
+        <div class="gauge" id="gauge" aria-hidden="true">
+          <div class="gauge-track">
+            <div class="gauge-range" id="gauge-range"></div>
+            <div class="gauge-marker" id="gauge-marker"></div>
+          </div>
+          <div class="gauge-scale">
+            <span id="gauge-min">$0</span>
+            <span id="gauge-max">$0</span>
+          </div>
+        </div>
+
+        <div class="confidence" id="confidence">
+          <div class="confidence-head">
+            <span>Explained variance (R²)</span>
+            <span id="confidence-value">—</span>
+          </div>
+          <div class="confidence-bar"><div class="confidence-fill" id="confidence-fill"></div></div>
+        </div>
+
+        <div class="valuation-foot">
+          <div>
+            <span class="foot-label">Model</span>
+            <span class="foot-value">{{ model_name }}</span>
+          </div>
+          <div>
+            <span class="foot-label">Typical error</span>
+            <span class="foot-value">± ${{ '{:,.0f}'.format(metrics.cv_results[model_name].mae_mean) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-card">
+        <p class="eyebrow">Model comparison · cross-validated R²</p>
+        <div class="compare-rows" id="compare-rows"></div>
+        <p class="compare-note">
+          {{ metrics.cv_folds }}-fold CV on {{ metrics.n_samples }} vehicles · target: price (USD)
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-foot reveal" style="--delay: .24s">
+    <span>Dataset: {{ metrics.dataset }} · {{ metrics.n_features }} features</span>
+    <span>Built with scikit-learn &amp; Flask</span>
+  </footer>
+
+  <script id="metadata" type="application/json">{{ metadata | tojson }}</script>
+  <script id="metrics" type="application/json">{{ metrics | tojson }}</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
